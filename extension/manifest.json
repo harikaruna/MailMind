@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "MailMind",
+  "version": "2.0.0",
+  "description": "Private unread summaries, tasks, meetings and reply drafts for Gmail.",
+  "permissions": ["sidePanel", "storage", "identity"],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://gmail.googleapis.com/*",
+    "https://www.googleapis.com/*",
+    "https://oauth2.googleapis.com/*",
+    "http://127.0.0.1:8000/*"
+  ],
+  "oauth2": {
+    "client_id": "170515980126-bt1sesg28re5eq6kvrid09m1odtvrv40.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/gmail.readonly",
+      "https://www.googleapis.com/auth/calendar.events.readonly",
+      "https://www.googleapis.com/auth/userinfo.profile"
+    ]
+  },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": { "default_title": "Open MailMind" },
+  "content_scripts": [
+    { "matches": ["https://mail.google.com/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ]
+}
