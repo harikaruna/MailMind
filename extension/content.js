@@ -4,7 +4,6 @@
   function extractEmail() {
     const root = main();
     const subject = root?.querySelector("h2.hP")?.innerText.trim() || "";
-    // Latest expanded message; sender and date come from the SAME message
     const bodies = [...(root?.querySelectorAll("div.a3s") || [])].filter((el) => el.innerText.trim());
     const bodyEl = bodies.at(-1);
     if (!subject || !bodyEl) return null;
@@ -24,7 +23,6 @@
 
   async function insertReply(text, subject) {
     const clean = (s) => (s || "").replace(/^((re|fwd?):\s*)+/i, "").replace(/\s+/g, " ").trim().toLowerCase();
-    // Wait for the thread to load, and refuse to paste into a different one
     let open = "";
     for (let i = 0; i < 50 && open !== clean(subject); i++) {
       open = clean(main()?.querySelector("h2.hP")?.innerText);
@@ -33,7 +31,6 @@
     if (open !== clean(subject)) return { ok: false, error: "This draft belongs to a different email." };
     let box = replyBox();
     if (!box) {
-      // Opens the reply box only. Nothing is ever sent.
       main()?.querySelector("span.ams.bkH")?.click();
       for (let i = 0; i < 20 && !box; i++) {
         await new Promise((r) => setTimeout(r, 100));
@@ -48,7 +45,7 @@
       else div.appendChild(document.createElement("br"));
       fragment.appendChild(div);
     }
-    box.prepend(fragment); // keeps signature and quoted text
+    box.prepend(fragment);
     box.dispatchEvent(new Event("input", { bubbles: true }));
     box.focus();
     return { ok: true };

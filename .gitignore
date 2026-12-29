@@ -1,13 +1,35 @@
-# Secrets & local DB
-.env
-backend/.env
-mailmind.db
-backend/mailmind.db
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
 
-# Virtual environment
+# Editor / IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment & secrets (just in case)
+.env
+.env.*
+*.pem
+*.key
+
+# Chrome extension packaging / build artifacts
+*.crx
+*.zip
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+
+# Legacy Python backend artifacts (if re-added locally)
+__pycache__/
+*.py[cod]
 .venv/
 venv/
-
-# Python cache
-__pycache__/
-*.pyc
+*.db
+*.db-wal
+*.db-shm
