@@ -159,21 +159,27 @@ async function refresh() {
     for (const { id } of list) {
       if (run !== state.run) return;
       const mail = await google.getMessage(id);
-      const cacheKey = `${id}:${mail.sensitive ? "local" : "std"}`;
-      const result = results[cacheKey] || (await analyze(mail));
+      const result = results[id] || (await analyze(mail));
       if (run !== state.run) return;
-      if (result.engine !== "fallback") results[cacheKey] = result;
-      await chrome.storage.session.set({ results });
+      if (result.engine !== "fallback" && !result.sensitive) {
+        results[id] = result;
+        await chrome.storage.session.set({ results });
+      }
       state.items.push({ mail, result });
       redraw();
     }
     if (run === state.run && state.items.length) {
-      const payload = state.items.map(({ mail }) => ({
+      const payload = state.items.map(({ mail, result }) => ({
         id: mail.id || "",
         subject: mail.subject || "",
         sender: mail.sender || "",
         snippet: (mail.body || "").slice(0, 300),
-        date: mail.date || ""
+        date: mail.date || "",
+        category: result.category,
+        sentiment: result.sentiment,
+        intent: result.intent,
+        reply_needed: result.reply_needed,
+        summary: result.summary
       }));
       state.digest = await api("/digest", "POST", { items: payload }).catch(() => null);
       redraw();
@@ -260,7 +266,7 @@ function summary() {
       h("p", { className: "muted" }, state.total ? `Summarized ${state.items.length} of ${state.total}...` : "Fetching unread mail..."),
       h("div", { className: "bar" }, h("i", { style: `width:${state.total ? (100 * state.items.length) / state.total : 5}%` })));
   }
-  if (state.digest) view.append(digestCard(state.digest));
+  if (state.digest && state.filter === "all") view.append(digestCard(state.digest));
   if (unreadCount > 1) {
     view.append(
       h("div", { className: "row spread", style: "margin:0 0 10px" },
@@ -733,11 +739,25 @@ async function settings() {
           toast(`Saved (${currentProvider === "ollama" ? `Ollama · ${ollamaModelInput.value.trim() || "no model"}` : "Gemini"}).`);
         }, "primary"),
         button("Check setup", async () => {
-          const r = await api("/health");
+          const r = await api("/health", "GET", {
+            provider: currentProvider,
+            geminiApiKey: keyInput.value.trim(),
+            geminiModel: geminiModelInput.value.trim() || "gemini-2.5-flash",
+            ollamaUrl: ollamaUrlInput.value.trim() || "http://127.0.0.1:11434",
+            ollamaModel: ollamaModelInput.value.trim()
+          });
           if (r.provider === "ollama") {
-            toast(`Ollama: ${r.ollama_reachable ? `up (${r.ollama_model || "enter a model"})` : "unreachable"}`);
+            if (!r.ollama_reachable) {
+              toast(`Ollama: ${r.ollama_error || "unreachable"}`, true);
+            } else if (!r.ollama_model) {
+              toast("Ollama: up (enter a model name)", true);
+            } else if (r.ollama_models.length && !r.ollama_models.includes(r.ollama_model)) {
+              toast(`Ollama: up, but "${r.ollama_model}" is not pulled`, true);
+            } else {
+              toast(`Ollama: up (${r.ollama_model})`);
+            }
           } else {
-            toast(`Gemini: ${r.gemini_enabled ? r.gemini_model : "missing API key"}`);
+            toast(`Gemini: ${r.gemini_enabled ? r.gemini_model : "missing API key"}`, !r.gemini_enabled);
           }
         }))),
     h("div", { className: "card" },

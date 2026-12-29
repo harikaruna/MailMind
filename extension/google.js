@@ -60,7 +60,9 @@ function decodeBody(payload) {
     || payload;
   const raw = part?.body?.data;
   if (!raw) return "";
-  const text = atob(raw.replace(/-/g, "+").replace(/_/g, "/"));
+  const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const text = new TextDecoder("utf-8").decode(bytes);
   return text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
@@ -81,8 +83,7 @@ export async function getMessage(id) {
     body,
     starred: labels.includes("STARRED"),
     unread: labels.includes("UNREAD"),
-    archived: !labels.includes("INBOX"),
-    sensitive: false
+    archived: !labels.includes("INBOX")
   };
 }
 

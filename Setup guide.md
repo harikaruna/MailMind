@@ -83,13 +83,14 @@ Open **MailMind → Settings → AI provider** and choose either **Gemini** or *
    ```bash
    ollama pull qwen2.5:1.5b
    ```
+   *(Tip: `qwen2.5:1.5b` is fast and lightweight for quick summaries. Larger or reasoning models like `llama3.2:3b` or `qwen3.5:4b` also work—MailMind automatically disables extended thinking via `think: false` where supported—though larger models take longer per email.)*
 2. Allow Chrome extensions to access Ollama (prevents `403 Forbidden` errors):
    - **Windows:**
      1. Open **Start** → **Edit the system environment variables** → **Environment Variables**.
      2. Under **User variables**, click **New**:
         - **Variable name:** `OLLAMA_ORIGINS`
         - **Variable value:** `chrome-extension://*`
-          *(For stricter security, use `chrome-extension://<YOUR_EXTENSION_ID>`.)*
+          *(For stricter security, use `chrome-extension://<YOUR_EXTENSION_ID>` from `chrome://extensions`.)*
      3. Click **OK** to save.
      4. Right-click **Ollama** in the system tray → **Quit Ollama**, then reopen Ollama.
    - **macOS / Linux:**
@@ -100,7 +101,7 @@ Open **MailMind → Settings → AI provider** and choose either **Gemini** or *
 4. Enter:
    - **Ollama URL:** `http://127.0.0.1:11434`
    - **Ollama model:** `qwen2.5:1.5b` (or whichever model you pulled)
-5. Click **Save AI settings**, then **Check setup**.
+5. Click **Check setup** to verify Ollama is reachable and the model is pulled, then click **Save AI settings**. *(**Check setup** tests the values currently shown in the form; remember to click **Save AI settings** to persist them.)*
 
 ---
 
@@ -108,8 +109,10 @@ Open **MailMind → Settings → AI provider** and choose either **Gemini** or *
 
 | Issue | Fix |
 | :--- | :--- |
-| **Ollama blocked the request (403)** | Confirm `OLLAMA_ORIGINS=chrome-extension://*` is set, then **fully quit and restart** Ollama (or run `Get-Process ollama \| Stop-Process -Force` in PowerShell before relaunching). |
+| **Ollama blocked the request (403)** | Confirm `OLLAMA_ORIGINS=chrome-extension://*` (or your exact `chrome-extension://<ID>`) is set, then **fully quit and restart** Ollama (or run `Get-Process ollama \| Stop-Process -Force` in PowerShell before relaunching). |
 | **Ollama unreachable** | Make sure Ollama is running and the URL in Settings is `http://127.0.0.1:11434`. |
+| **"model is not pulled" / 404 model not found** | Run `ollama pull <model-name>` in your terminal (for example `ollama pull qwen2.5:1.5b`), then click **Check setup** again. |
+| **Request timed out / slow summary** | Local requests time out after 120s. Try a smaller model like `qwen2.5:1.5b` for batch unread summaries. |
 | **Google sign-in fails / OAuth mismatch** | Make sure your Extension ID in `chrome://extensions` matches the Item ID in your Google Cloud OAuth client (`extension/manifest.json`). |
 | **UI or code changes not showing** | Click **↻ Reload** on MailMind in `chrome://extensions`, then refresh your Gmail tab. |
 | **No open email found** | Reload your Gmail tab after loading or reloading the extension. |
@@ -119,5 +122,5 @@ Open **MailMind → Settings → AI provider** and choose either **Gemini** or *
 ## Security & Privacy Notes
 
 - Your **Gemini API key** is stored locally inside `chrome.storage.local` in your Chrome profile. Never commit API keys to Git.
-- Emails containing sensitive patterns (OTPs, verification codes, PINs, etc.) are automatically skipped from the local analysis cache.
+- Emails containing sensitive patterns (OTPs, verification codes, PINs, CVVs, passcodes) are excluded from both the persistent analysis cache (`chrome.storage.local`) and the active session cache (`chrome.storage.session`), and matched codes are redacted from stored summaries.
 - You can clear cached summaries or local tasks/meetings anytime from **Settings → Your data**.

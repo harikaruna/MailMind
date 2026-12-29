@@ -12,9 +12,9 @@ Switch seamlessly between **Google Gemini (Cloud)** and **Ollama (Local)** right
 - **One-Click Reply Drafting & Rewriting:** Pick a decision chip or add a quick note, choose a tone (`friendly`, `formal`, `short`, `firm`), rewrite drafts in place, copy, or insert directly into Gmail.
 - **Two-Way Google Tasks Sync:** Extract action items from emails, set due dates/times with quick presets (`Today`, `Tomorrow`, `+3d`), and deduplicate synced tasks so they never appear twice.
 - **Meetings & Google Calendar Sync:** Automatically detect meetings from emails, adjust date/time, and push events directly to your primary Google Calendar with local timezone accuracy.
-- **Configurable AI Provider:** Switch between **Gemini** (API key + model name) and **Ollama** (local URL + model name) directly in **Settings**.
+- **Configurable AI Provider:** Switch between **Gemini** (API key + model name) and **Ollama** (local URL + model name) directly in **Settings**, with live **Check setup** diagnostics for connectivity, `OLLAMA_ORIGINS` (`403`), and pulled models.
 - **Dark & Light Themes:** Built-in theme toggle with accessible date/time picker icons.
-- **Local Caching:** Caches non-sensitive analysis results in `chrome.storage.local` (7-day TTL) to save API calls and speed up repeat views.
+- **Privacy-First Caching:** Caches non-sensitive analysis results in `chrome.storage.local` (7-day TTL, max 200 entries). Emails containing OTPs, PINs, or verification codes are excluded from both `local` and `session` caches, and matched codes are redacted from summaries.
 
 ---
 
@@ -37,9 +37,9 @@ Switch seamlessly between **Google Gemini (Cloud)** and **Ollama (Local)** right
   - Google Calendar API v3
   - Google Tasks API v1
 - **AI Providers:**
-  - **Google Gemini** (`generativelanguage.googleapis.com` REST API, JSON mode)
-  - **Ollama** (`http://127.0.0.1:11434/api/generate` local REST API)
-- **Storage:** `chrome.storage.local` (settings, tasks, meetings, AI cache) & `chrome.storage.session` (active summary state)
+  - **Google Gemini** (`generativelanguage.googleapis.com` REST API, JSON mode + `systemInstruction`)
+  - **Ollama** (`http://127.0.0.1:11434/api/chat` local REST API, `think: false` support for reasoning models)
+- **Storage:** `chrome.storage.local` (settings, tasks, meetings, AI cache) & `chrome.storage.session` (active non-sensitive summary state)
 
 ---
 
@@ -48,15 +48,16 @@ Switch seamlessly between **Google Gemini (Cloud)** and **Ollama (Local)** right
 ```text
 MailMind Extension/
 ├── extension/
-│   ├── icons/            # Extension icons
-│   ├── api.js            # Direct Gemini / Ollama REST calls & local caching
+│   ├── icons/            # Extension icons (16, 48, 128)
+│   ├── api.js            # Direct Gemini / Ollama REST calls, prompts, redaction & cache
 │   ├── app.js            # Side panel UI, state management & screens
 │   ├── background.js     # Service worker
 │   ├── content.js        # Gmail DOM reader & reply inserter
 │   ├── google.js         # OAuth, Gmail, Calendar & Tasks API helpers
 │   ├── manifest.json     # Manifest V3 config & permissions
 │   ├── sidepanel.css     # Dark/Light theme styling
-│   ├── sidepanel.html    # Side panel entry point
-│   └── sidepanel.js      # Side panel bootstrap
+│   └── sidepanel.html    # Side panel entry point
 ├── .gitignore
-└── README.md
+├── README.md
+└── Setup guide.md
+```

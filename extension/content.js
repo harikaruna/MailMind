@@ -22,7 +22,7 @@
   const replyBox = () => main()?.querySelector("div[contenteditable='true'][role='textbox']");
 
   async function insertReply(text, subject) {
-    const clean = (s) => (s || "").replace(/^((re|fwd?):\s*)+/i, "").replace(/\s+/g, " ").trim().toLowerCase();
+    const clean = (s) => (s || "").trim().replace(/^((re|fwd?):\s*)+/i, "").replace(/\s+/g, " ").trim().toLowerCase();
     let open = "";
     for (let i = 0; i < 50 && open !== clean(subject); i++) {
       open = clean(main()?.querySelector("h2.hP")?.innerText);

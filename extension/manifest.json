@@ -9,7 +9,6 @@
     "https://gmail.googleapis.com/*",
     "https://www.googleapis.com/*",
     "https://tasks.googleapis.com/*",
-    "http://127.0.0.1:8000/*",
     "https://generativelanguage.googleapis.com/*",
     "http://127.0.0.1:11434/*",
     "http://localhost:11434/*"
